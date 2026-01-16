@@ -35,6 +35,7 @@ public class Brad06 {
 	
 	public static void main(String[] args) {
 		String json; 
+		
 		try {
 			json = fetchFromURL(URL_OPENDATA);
 			parseJSON(json);
