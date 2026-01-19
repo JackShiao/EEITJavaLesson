@@ -1,0 +1,93 @@
+-- 查詢所有員工的職稱、名字及姓氏，並依職稱升冪、名字降冪排序
+SELECT `Title`,`FirstName`,`LastName`
+FROM `employees` 
+ORDER BY `Title`ASC, `FirstName`DESC
+-------------------------------------
+-- 查詢非業務代表的員工
+SELECT `Title`,`FirstName`,`LastName`
+FROM `employees` 
+WHERE Title <> 'Sales Representative'
+ORDER BY `Title`ASC, `FirstName`DESC
+-------------------------------------
+-- 查詢有區域資料的員工
+SELECT `FirstName`,`LastName`,`Region`
+FROM `employees` 
+WHERE `Region` IS NOT NULL
+-------------------------------------
+-- 查詢庫存量減去訂單量小於等於補貨水準的商品
+SELECT `ProductID`,`ProductName`,`UnitsInStock`,`UnitsOnOrder`,`ReorderLevel`
+FROM `products` 
+WHERE `UnitsInStock` - `UnitsOnOrder` <= `ReorderLevel`
+-------------------------------------
+-- 查詢出貨日期晚於需求日期的訂單，並依客戶編號排序
+SELECT `OrderID`,`EmployeeID`,`CustomerID`,`RequiredDate`,`ShippedDate` 
+FROM `orders` 
+WHERE `ShippedDate` > `RequiredDate`
+Order BY `CustomerID`
+-------------------------------------
+-- 查詢每個城市的員工人數，且人數不少於2人
+SELECT `City`, COUNT(`EmployeeID`) AS count
+FROM `employees` 
+GROUP BY `City`
+HAVING count >= 2
+-------------------------------------
+-- SQL語法順序
+SELECT ...
+FROM
+WHERE
+GROUP BY
+HAVING
+ORDER BY
+LIMIT
+-------------------------------------
+-- 查詢商品訂單的數量總和 賣出量少於200
+SELECT `ProductID`,SUM(`Quantity`) sum
+FROM `orderdetails` 
+GROUP BY `ProductID`
+HAVING sum < 200
+-------------------------------------
+-- 查詢訂單為10254的公司及聯絡資料
+SELECT `CompanyName`,`ContactName`,`Phone`
+FROM `customers` 
+WHERE `CustomerID` = (
+    SELECT CustomerID
+    FROM orders
+    WHERE OrderID = 10254
+    )
+-------------------------------------
+-- 查詢在1997年有訂單的公司
+SELECT `CustomerID`,`CompanyName`
+FROM `customers` 
+WHERE `CustomerID` IN (
+	SELECT `CustomerID`
+    FROM orders
+    WHERE OrderDate BETWEEN '1997-01-01' AND '1997-12-31'
+)
+-------------------------------------
+-- 查詢是海鮮的商品
+SELECT `ProductID`,`ProductName`,`CategoryID`
+FROM `products` 
+WHERE `CategoryID` = (
+	SELECT `CategoryID`
+    FROM categories
+    WHERE `CategoryID` = 8
+)
+-------------------------------------
+-- 查詢每位員工的銷售總額，並依銷售總額由大到小排序
+SELECT o.EmployeeID, e.LastName, SUM(od.UnitPrice*od.Quantity) sum
+FROM `orders` o 
+    LEFT JOIN employees e ON o.EmployeeID = e.EmployeeID
+    LEFT JOIN orderdetails od ON o.OrderID = od.OrderID
+GROUP BY o.EmployeeID
+ORDER BY sum DESC
+
+*Q：請問如何驗算
+-------------------------------------
+SELECT SUM(`UnitPrice`*`Quantity`) AS checkSum
+FROM `orderdetails` 
+WHERE `OrderID` IN (
+	SELECT OrderID 
+    FROM orders
+    WHERE EmployeeID = 5
+)
+-------------------------------------

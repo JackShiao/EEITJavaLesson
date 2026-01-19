@@ -82,7 +82,7 @@ public class MemberDAOimpl implements MemberDAO {
             if (rs.next()) {
                 return new Member(rs.getLong("id"),
                         rs.getString("email"),
-                        rs.getString("passwd"),
+                        null,
                         rs.getString("name"));
             }
         }
@@ -113,7 +113,7 @@ public class MemberDAOimpl implements MemberDAO {
             while (rs.next()) {
                 list.add(new Member(rs.getLong("id"),
                         rs.getString("email"),
-                        rs.getString("passwd"),
+                        null,
                         rs.getString("name")));
             }
             return list;
