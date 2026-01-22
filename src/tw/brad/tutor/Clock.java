@@ -18,7 +18,7 @@ public class Clock extends JFrame{
 		add(clockPanel, BorderLayout.CENTER);
 		
 		
-		setSize(500,500);
+		setSize(600,480);
 		setVisible(true);
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 	}
