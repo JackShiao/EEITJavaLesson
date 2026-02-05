@@ -17,7 +17,7 @@ import jakarta.persistence.ManyToMany;
 public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     private String sname;
 
     public Student() {
@@ -27,11 +27,11 @@ public class Student {
         this.sname = sname;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -51,11 +51,11 @@ public class Student {
             )
     private Set<Course> courses = new HashSet<>();
 
-    public Set<Course> getCourse() {
+    public Set<Course> getCourses() {
         return courses;
     }
 
-    public void setCourse(Set<Course> courses) {
+    public void setCourses(Set<Course> courses) {
         this.courses = courses;
     }
     
