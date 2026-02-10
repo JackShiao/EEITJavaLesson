@@ -6,6 +6,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#loginForm').on("submit", function(e){
+                e.preventDefault();
+                let email = $('#email').val();
+                let passwd = $('#passwd').val();
+
+                $.ajax({
+                    url: 'api/members/loginV3',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        email: email,
+                        passwd: passwd
+                    }),
+                    success: function(response){
+                        console.log(response);
+                        if (response.success) {
+                            window.alert("登入成功!");
+                            location.href = "index.html";
+                        }else{
+                            $('#mesg').text("登入失敗!");
+                        }
+                        
+                    },
+                    error: function(xttp, status, error){
+                        console.log(status);
+                        console.log(error);
+                        
+                    }
+                });
+                
+            });
+        });
+    </script>
 </head>
 
 <body>
