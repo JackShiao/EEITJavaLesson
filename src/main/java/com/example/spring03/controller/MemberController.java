@@ -1,20 +1,30 @@
 package com.example.spring03.controller;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.example.spring03.config.ReadConfig;
+import com.example.spring03.dto.MemberForm;
 import com.example.spring03.entity.Member;
+import com.example.spring03.repository.MemberRespository;
 import com.example.spring03.service.MemberService;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,7 +41,6 @@ public class MemberController {
 
     @Value("${company.tel}")
     private String companyTel;
-
 
     /**
      * 
@@ -117,4 +126,78 @@ public class MemberController {
         return ResponseEntity.ok(map);
     }
 
+    @Autowired
+    private NamedParameterJdbcTemplate jdbc;
+
+    @PostMapping("/{id}")
+    public void test1(@PathVariable Integer id,
+            @RequestParam MultipartFile upload) {
+        try {
+            byte[] bytes = upload.getBytes();
+            String sql = """
+                    UPDATE member SET icon = :icon
+                    WHERE id = :id
+                    """;
+            Map<String, Object> params = Map.of(
+                    "id", id,
+                    "icon", bytes);
+            int n = jdbc.update(sql, params);
+            System.out.println("異動筆數: " + n);
+        } catch (IOException e) {
+            System.out.println(e);
+        }
+
+    }
+
+    @Autowired
+    private MemberRespository memberRespository;
+
+    @PostMapping("/v2/{id}")
+    public void test2(@PathVariable Long id,
+            @RequestParam MultipartFile upload) {
+        try {
+            byte[] bytes = upload.getBytes();
+            Member member = memberRespository.findById(id).orElse(null);
+            if (member != null) {
+                member.setIcon(bytes);
+                memberRespository.save(member);
+            }
+
+        } catch (IOException e) {
+            System.out.println(e);
+        }
+    }
+
+    @Autowired
+    private ReadConfig readConfig;
+
+    @PostMapping("/test3")
+    public void test3(@ModelAttribute MemberForm memberForm) {
+        // System.out.println(memberForm.getAccount());
+        // System.out.println(memberForm.getFiles().size());
+        // System.out.println(readConfig.getUploadDir());
+
+        // Brad
+        // File here = new File(".");
+        // System.out.println(here.getAbsolutePath());
+
+        // CP
+        String projectDir = System.getProperty("user.dir") + "/Spring03";
+        System.out.println(projectDir);
+
+        List<MultipartFile> files = memberForm.getFiles();
+        for (MultipartFile file : files) {
+            if (!file.isEmpty()) {
+                String fname = 
+                        projectDir + "/" +
+                        readConfig.getUploadDir() + "/" +
+                        memberForm.getAccount() + "_" + file.getOriginalFilename();
+                try {
+                    file.transferTo(new File(fname));
+                } catch (Exception e) {
+                    System.out.println(e);
+                }
+            }
+        }
+    }
 }
