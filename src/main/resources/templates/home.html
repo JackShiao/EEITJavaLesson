@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #b9b9b9;
+        }
+
+        a {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #ccc;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #000;
+        }
+    </style>
 </head>
 
 <body>
@@ -13,7 +40,29 @@
     <a th:href="@{/member/logout}">Logout</a>
     <hr>
     <h2>Hello, <span th:text="${member.name}"></span></h2>
-    <div><img th:src="${icon}"></div>
+    <div><img th:src="${icon}" width="64px" style="border:1px solid; border-radius: 50%;"></div>
+    <hr>
+    <div style="text-align: center;">
+        <a th:if="${page > 0}" th:href="@{/member/home(page=${page - 1}, size=10)}">Prev</a>
+        <span th:text="${page + 1}"></span> / <span th:text="${hotels.totalPages}"></span>
+        <a th:if="${page + 1 < hotels.totalPages}" th:href="@{/member/home(page=${page + 1},size=10)}">Next</a>
+    </div>
+    <table>
+        <thead>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Tel</th>
+            <th>Address</th>
+        </thead>
+        <tbody>
+            <tr th:each="hotel : ${hotels.content}">
+                <td th:text="${hotel.id}"></td>
+                <td th:text="${hotel.name}"></td>
+                <td th:text="${hotel.tel}"></td>
+                <td th:text="${hotel.addr}"></td>
+            </tr>
+        </tbody>
+    </table>
 </body>
 
 </html>
